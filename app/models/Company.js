@@ -45,8 +45,7 @@ const companySchema = new mongoose.Schema({
     owner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
-        required: [true, "Company owner is required."],
-        index: true
+        required: [true, "Company owner is required."]
     },
     isActive: {
         type: Boolean,

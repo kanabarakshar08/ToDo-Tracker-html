@@ -13,7 +13,7 @@ const VERIFICATION_AUDIENCE = "taskflow-email-verification";
 
 function assertAuthConfiguration() {
     if (Buffer.byteLength(env.jwtSecret, "utf8") < 32 || env.jwtSecret === env.mongoUri) {
-        throw new Error("JWT_SECRET must be a separate random secret containing at least 32 bytes; do not reuse MONGODB_URI. Generate one with: node -e \"console.log(require('crypto').randomBytes(64).toString('hex'))\"");
+        throw new Error("JWT_SECRET must be a separate random secret containing at least 32 bytes; do not reuse DB_URL. Generate one with: node -e \"console.log(require('crypto').randomBytes(64).toString('hex'))\"");
     }
 }
 

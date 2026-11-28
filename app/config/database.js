@@ -6,7 +6,7 @@ const AppError = require("../utils/AppError");
 
 async function connectDatabase() {
     if (!env.mongoUri) {
-        throw new AppError("MONGODB_URI is not configured. Set the MongoDB connection string in .env.", 500);
+        throw new AppError("DB_URL is not configured. Set the MongoDB connection string in .env.", 500);
     }
 
     await mongoose.connect(env.mongoUri, {

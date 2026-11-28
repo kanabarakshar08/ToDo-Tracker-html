@@ -1,9 +1,19 @@
 "use strict";
 
 const path = require("node:path");
+const dns = require("node:dns");
 const dotenv = require("dotenv");
 
 dotenv.config({ path: path.resolve(__dirname, "..", "..", ".env") });
+
+const dnsServersSetting = process.env.NODE_DNS_SERVERS;
+if (dnsServersSetting) {
+    const dnsServers = dnsServersSetting.split(",").map(server => server.trim());
+    if (dnsServers.some(server => !server)) {
+        throw new Error("NODE_DNS_SERVERS must be a comma-separated list of DNS server IP addresses.");
+    }
+    dns.setServers(dnsServers);
+}
 
 const port = Number(process.env.PORT || 3000);
 const smtpPort = Number(process.env.SMTP_PORT || 587);
@@ -15,7 +25,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 module.exports = Object.freeze({
     nodeEnv: process.env.NODE_ENV || "development",
     port,
-    mongoUri: process.env.MONGODB_URI || "",
+    mongoUri: process.env.DB_URL || process.env.MONGODB_URI || "",
     jwtSecret: process.env.JWT_SECRET || "",
     smtpHost: process.env.SMTP_HOST || "",
     smtpPort,

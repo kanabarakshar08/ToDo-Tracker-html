@@ -16,13 +16,15 @@ TaskFlow is a responsive task-management application with an Express MVC foundat
    npm install
    ```
 
-2. Configure your local `.env` file. It is ignored by Git and contains no connection string by default. If it is missing, create it from the template:
+2. Configure your local `.env` file. It is ignored by Git. If it is missing, create it from `.env.example`, then replace every placeholder with your own values:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-3. Set `MONGODB_URI` in `.env` to your MongoDB connection string. For a local MongoDB instance, use `mongodb://127.0.0.1:27017/taskflow`.
+3. Set `DB_URL` in `.env` to your MongoDB connection string. For a local MongoDB instance, use `mongodb://127.0.0.1:27017/taskflow`. The legacy `MONGODB_URI` name is also supported.
+
+   If Node reports `querySrv ECONNREFUSED` on a network whose default DNS resolver blocks MongoDB SRV lookups, optionally set `NODE_DNS_SERVERS=1.1.1.1,1.0.0.1` to use Cloudflare DNS for this Node process only. This affects DNS lookups made by the app and may not work on networks that block direct DNS requests.
 
 4. Generate a JWT signing secret and put it in `.env`:
 
@@ -42,7 +44,7 @@ Open [http://localhost:3000](http://localhost:3000). Set `PORT` in `.env` to cha
 
 Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` in `.env` with Brevo SMTP credentials. A Brevo API key is not an SMTP password. Set `SUPER_USER_PASSWORD` to provision the initial Super Admin account (`SUPER_USER_EMAIL` defaults to `kanabarakshar@gmail.com`) when the server connects to MongoDB. An existing account is promoted only if its password matches the configured bootstrap password.
 
-The server requires `MONGODB_URI`, a sufficiently strong `JWT_SECRET`, and a Super Admin password. Production also requires valid SMTP settings; development can start without SMTP, but registration and sign-in cannot complete until email delivery is configured. New registrations receive a verification code by email, and every sign-in requires a code. Database credentials, SMTP keys, passwords, and signing keys belong only in the ignored local `.env` file; do not commit it. `.env.example` contains variable names and safe defaults only.
+The server requires `DB_URL` (or the legacy `MONGODB_URI`), a sufficiently strong `JWT_SECRET`, and a Super Admin password. Production also requires valid SMTP settings; development can start without SMTP, but registration and sign-in cannot complete until email delivery is configured. New registrations receive a verification code by email, and every sign-in requires a code. Database credentials, SMTP keys, passwords, and signing keys belong only in the ignored local `.env` file; do not commit it. `.env.example` contains variable names and safe defaults only.
 
 ## Application layout
 
