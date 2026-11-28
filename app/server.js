@@ -26,11 +26,11 @@ async function startServer() {
     await seedSuperAdmin();
 
     const server = await new Promise((resolve, reject) => {
-        const instance = app.listen(env.port, () => resolve(instance));
+        const instance = app.listen(env.port, "0.0.0.0", () => resolve(instance));
         instance.once("error", reject);
     });
 
-    console.log(`TaskFlow is running at http://localhost:${env.port}`);
+    console.log(`TaskFlow is listening on 0.0.0.0:${env.port}`);
 
     let shuttingDown = false;
     async function shutdown(signal) {

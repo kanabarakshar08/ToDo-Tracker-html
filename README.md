@@ -46,6 +46,25 @@ Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `BREVO_SENDER_
 
 The server requires `DB_URL` (or the legacy `MONGODB_URI`), a sufficiently strong `JWT_SECRET`, and a Super Admin password. Production also requires valid SMTP settings; development can start without SMTP, but registration and sign-in cannot complete until email delivery is configured. New registrations receive a verification code by email, and every sign-in requires a code. Database credentials, SMTP keys, passwords, and signing keys belong only in the ignored local `.env` file; do not commit it. `.env.example` contains variable names and safe defaults only.
 
+## Deploying on Render
+
+Create a Render Web Service connected to this GitHub repository, with the repository root as the service root. Use:
+
+- **Build Command:** `npm ci`
+- **Start Command:** `npm start` (runs `node app/server.js`)
+
+Set these environment variables in Render's Environment settings:
+
+- `NODE_ENV=production`
+- `DB_URL` — MongoDB Atlas connection string; ensure Atlas permits connections from the Render service.
+- `JWT_SECRET` — a unique random secret of at least 32 bytes; generate one with the command above.
+- `SMTP_HOST`, `SMTP_PORT` (`587` or `465`), `SMTP_USER`, `SMTP_PASSWORD` (Brevo SMTP key), and `BREVO_SENDER_EMAIL` — required for production email verification and sign-in.
+- `SUPER_USER_PASSWORD` — initial Super Admin password, 8–72 UTF-8 bytes.
+
+`SUPER_USER_EMAIL` and `BREVO_SENDER_NAME` are optional. Render supplies `PORT`; do not hardcode it. `SESSION_SECRET` is not needed because this application authenticates with JWT cookies and does not use Express sessions. The server trusts one proxy hop for Render's forwarded client IP, including authentication rate limiting.
+
+After deployment, check Render's **Logs** for `Connected to MongoDB.` and `TaskFlow is listening on 0.0.0.0:<port>`. Open `/api/health` and confirm it returns HTTP 200 with `"status":"ok"` and `"database":"connected"`. Then exercise registration, email verification, login, a protected task action, and logout. If startup fails, check the logged configuration or database error and the corresponding Render environment variable; do not post secret values in logs or support requests.
+
 ## Application layout
 
 ```text
