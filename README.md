@@ -4,7 +4,7 @@ TaskFlow is a responsive task-management application with an Express MVC foundat
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 20 or newer
 - npm
 - MongoDB (local or hosted)
 
@@ -40,34 +40,40 @@ TaskFlow is a responsive task-management application with an Express MVC foundat
 
 Open [http://localhost:3000](http://localhost:3000). Set `PORT` in `.env` to change the port. Run `npm run dev` to restart automatically after server-side changes.
 
-The server does not start without `MONGODB_URI`, a sufficiently strong `JWT_SECRET`, or if MongoDB is unreachable. Database credentials and signing keys belong only in the ignored local `.env` file; do not commit it. `.env.example` contains variable names and safe defaults only.
+Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` in `.env` with Brevo SMTP credentials. A Brevo API key is not an SMTP password. Set `SUPER_USER_PASSWORD` to provision the initial Super Admin account (`SUPER_USER_EMAIL` defaults to `kanabarakshar@gmail.com`) when the server connects to MongoDB. An existing account is promoted only if its password matches the configured bootstrap password.
 
-## MVC layout
+The server requires `MONGODB_URI`, a sufficiently strong `JWT_SECRET`, and a Super Admin password. Production also requires valid SMTP settings; development can start without SMTP, but registration and sign-in cannot complete until email delivery is configured. New registrations receive a verification code by email, and every sign-in requires a code. Database credentials, SMTP keys, passwords, and signing keys belong only in the ignored local `.env` file; do not commit it. `.env.example` contains variable names and safe defaults only.
+
+## Application layout
 
 ```text
-config/             Environment and MongoDB connection configuration
-controllers/        HTTP request handlers
-middleware/         Request validation, 404 handling, and error handling
-models/             Mongoose User, Project, Task, Notification, and Activity schemas
-routes/             Page, authentication, task, project, and health-check route registration
-services/           MongoDB-backed task, project, and page-data services
-utils/              Shared application utilities and errors
+app/
+├── config/          Environment and MongoDB connection configuration
+├── controllers/     Feature-based handlers and their _router.js files
+├── middleware/      Request validation, authentication, and error handling
+├── models/          Mongoose schemas, including Role, Session, and Verification
+├── seeders/         Default roles and Super Admin account
+├── services/        Authentication and MongoDB-backed feature services
+├── public/          Static CSS, JavaScript, and images
+├── app.js           Express configuration and middleware
+└── server.js        Database startup and graceful HTTP shutdown
 views/              EJS pages and reusable partials
-public/
-├── css/            Stylesheets
-├── js/              Browser-side interactions
-└── images/          Static image assets
-app.js               Express configuration and middleware
-server.js            Database startup and graceful HTTP shutdown
+uploads/
+├── avatars/         User profile images
+└── attachments/     Uploaded task and project files
+.env                 Local environment configuration
+package.json
+.gitignore
 ```
 
 ## Current scope
 
 - Public pages and all workspace views continue to render with EJS.
-- Static assets are served only from `public/`.
+- Static assets are served from `app/public/`; user-provided files stay under the ignored `uploads/` folders.
 - `/api/health` reports HTTP and MongoDB connection readiness.
-- Registration and login validate submitted data, hash passwords with bcrypt, and authenticate with short-lived JWTs in HttpOnly, SameSite=Strict cookies.
-- Protected workspace routes redirect signed-out visitors to login. Logout and password changes revoke issued tokens by rotating a per-user token version.
+- Registration sends a welcome email with a one-time verification code. Every login also requires an email code before issuing a two-hour JWT in an HttpOnly, SameSite=Strict cookie. Only a SHA-256 token hash is stored in the `sessions` collection; logout deletes that session, and MongoDB TTL indexes clean up expired sessions.
+- Verification codes are HMAC-hashed in the `verifications` collection, limited to five attempts, and expire after ten minutes. MongoDB TTL indexes remove expired codes; successful verification consumes the record. Password reset uses the same one-time verification flow.
+- Protected workspace routes require both a valid JWT and an active database session. Password or role changes revoke the affected user's sessions.
 - Tasks support create, read, update, status changes, and owner-only deletion. Task lists include scoped search, status/priority/category/project/due-date filters, sorting, and pagination.
 - Tasks belong to their creator and can also be assigned to an active user in the selected project. Users see tasks they created or that are assigned to them.
 - Task status values are pending, in progress, completed, and cancelled; priorities are low, medium, high, and critical. Overdue tasks are detected from their due date and current status.
@@ -77,8 +83,8 @@ server.js            Database startup and graceful HTTP shutdown
 - Dashboard task statistics, completion percentage, recent tasks, project counts, and recent project progress are loaded from MongoDB for the signed-in user. Analytics includes that user's task status and priority distributions, seven-day completion history, overdue breakdown, and progress for accessible projects.
 - Mutating form requests require a CSRF token; authentication endpoints are rate-limited.
 - Profile details and password changes are stored through Mongoose. Password hashes are excluded from normal queries and serialization.
-- Use `/register` to create the first account, then `/login` to sign in. The authenticated workspace remains protected until logout or token expiry.
+- Use `/register` to create an account, then verify its email code before entering the workspace. `/login` requires a new email code each time. The Theme page is available in the authenticated sidebar.
 - Request validation, centralized error handling, and a consistent 404 response are configured.
 - Mongoose schemas establish User, Project, Task, Notification, and Activity data shapes with references, validation, timestamps, and query indexes.
-- Theme and notification preferences remain browser-local. Role-based authorization is not implemented.
+- Theme and notification preferences remain browser-local. The `roles` collection contains the default User, Administrator, and Super Admin roles, which are assigned to users and managed in the Super Admin area.
 - No database credentials or JWT secrets are committed.

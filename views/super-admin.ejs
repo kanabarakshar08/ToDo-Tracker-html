@@ -1,0 +1,56 @@
+<%- include("partials/header") %>
+<%- include("partials/sidebar") %>
+<section class="app-view active super-admin-view" id="view-super-admin" data-page-title="Super Admin">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">SYSTEM ADMINISTRATION</span>
+            <h1>Super Admin Dashboard</h1>
+            <p>Manage users, roles, and account access.</p>
+        </div>
+    </div>
+
+    <% if (queryUpdated) { %>
+        <div class="form-success" role="status">User settings updated.</div>
+    <% } %>
+
+    <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon stat-icon-indigo"><i class="fa-solid fa-users"></i></span><span class="stat-label">Total users</span><strong><%= users.length %></strong></article>
+        <article class="stat-card"><span class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-check"></i></span><span class="stat-label">Active accounts</span><strong><%= counts.active %></strong></article>
+        <article class="stat-card"><span class="stat-icon stat-icon-blue"><i class="fa-solid fa-user-shield"></i></span><span class="stat-label">Administrators</span><strong><%= counts.admin %></strong></article>
+        <article class="stat-card"><span class="stat-icon stat-icon-rose"><i class="fa-solid fa-user-slash"></i></span><span class="stat-label">Inactive accounts</span><strong><%= counts.inactive %></strong></article>
+    </div>
+
+    <article class="panel">
+        <div class="panel-heading"><div><h2>User management</h2><p>Update account roles and access.</p></div></div>
+        <div class="task-table">
+            <% users.forEach(function(account) { %>
+                <div class="task-row">
+                    <div class="task-row-main">
+                        <span class="avatar"><%= account.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() %></span>
+                        <span>
+                            <span class="task-row-title"><%= account.name %></span>
+                            <small class="task-row-meta"><%= account.email %></small>
+                        </span>
+                    </div>
+                    <form action="/super-admin/users/<%= account.id %>" method="post" class="topbar-actions super-admin-user-form">
+                        <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+                        <select name="role" aria-label="Role for <%= account.name %>" <%= account.role === "superuser" ? "disabled" : "" %>>
+                            <% roles.forEach(function(role) { %>
+                                <option value="<%= role.name %>" <%= account.role === role.name ? "selected" : "" %>><%= role.displayName %></option>
+                            <% }); %>
+                        </select>
+                        <select name="isActive" aria-label="Account status for <%= account.name %>" <%= account.role === "superuser" ? "disabled" : "" %>>
+                            <option value="true" <%= account.isActive ? "selected" : "" %>>Active</option>
+                            <option value="false" <%= !account.isActive ? "selected" : "" %>>Inactive</option>
+                        </select>
+                        <% if (account.role !== "superuser") { %>
+                            <button class="button button-outline button-small" type="submit">Update</button>
+                        <% } %>
+                    </form>
+                </div>
+            <% }); %>
+        </div>
+    </article>
+</section>
+</main></div></div>
+<%- include("partials/footer") %>

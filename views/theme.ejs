@@ -1,0 +1,17 @@
+<%- include("partials/header") %>
+<%- include("partials/sidebar") %>
+<section class="app-view active" id="view-theme" data-page-title="Theme">
+    <div class="page-heading"><div><span class="eyebrow">MAKE YOUR WORKSPACE YOURS</span><h1>Theme</h1><p>Choose a color palette or set a custom accent for your workspace.</p></div></div>
+    <article class="panel theme-page-panel">
+        <div class="theme-gallery" aria-label="Choose a workspace theme">
+            <% [{key:"default",name:"Indigo",description:"Clean and focused",swatch:"default"},{key:"dark",name:"Midnight",description:"Easy on the eyes",swatch:"dark"},{key:"ocean",name:"Ocean",description:"Cool and considered",swatch:"ocean"},{key:"forest",name:"Forest",description:"Grounded and calm",swatch:"forest"},{key:"sunset",name:"Sunset",description:"Warm and bright",swatch:"sunset"},{key:"purple",name:"Violet",description:"A little different",swatch:"purple"}].forEach(function(theme) { %>
+                <button class="theme-card <%= theme.key === 'default' ? 'active' : '' %>" type="button" data-action="set-theme" data-theme-value="<%= theme.key %>" aria-pressed="<%= theme.key === 'default' %>"><span class="theme-swatch swatch-<%= theme.swatch %>"></span><b><%= theme.name %></b><small><%= theme.description %></small></button>
+            <% }); %>
+        </div>
+        <div class="theme-customizer"><div><span class="customizer-mark"><i class="fa-solid fa-palette"></i></span><span><b>Make it your own</b><small>Pick an accent color for your workspace.</small></span></div><label class="color-control" for="accentColor"><span>Accent color</span><input type="color" id="accentColor" value="#4f46e5" aria-label="Accent color"></label><button class="button button-outline button-small" type="button" data-action="save-custom-theme">Use this color</button></div>
+    </article>
+</section>
+</main></div></div>
+<%- include("partials/task-modal") %>
+<%- include("partials/notifications") %>
+<%- include("partials/footer") %>

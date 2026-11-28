@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "description": "TaskFlow task management app built with Express, EJS, and MongoDB",
-  "main": "server.js",
+  "main": "app/server.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "check": "node --check app.js && node --check server.js && node --check config/env.js && node --check config/database.js && node --check config/auth.js && node --check controllers/pageController.js && node --check controllers/authController.js && node --check controllers/taskController.js && node --check controllers/projectController.js && node --check controllers/healthController.js && node --check controllers/companyController.js && node --check middleware/validateRequest.js && node --check middleware/authenticate.js && node --check middleware/authValidation.js && node --check middleware/authRateLimit.js && node --check middleware/csrfProtection.js && node --check middleware/notFound.js && node --check middleware/errorHandler.js && node --check models/User.js && node --check models/Task.js && node --check models/Project.js && node --check models/Company.js && node --check models/Team.js && node --check models/TeamMember.js && node --check models/Notification.js && node --check models/Activity.js && node --check routes/index.js && node --check routes/authRoutes.js && node --check routes/taskRoutes.js && node --check routes/projectRoutes.js && node --check routes/companyRoutes.js && node --check routes/pageRoutes.js && node --check routes/healthRoutes.js && node --check services/authService.js && node --check services/pageDataService.js && node --check services/taskService.js && node --check services/projectService.js && node --check services/companyService.js && node --check utils/AppError.js && node --check public/js/app.js"
+    "start": "node app/server.js",
+    "dev": "node --watch app/server.js",
+    "check": "node --check app/app.js && node --check app/server.js && node --check app/config/env.js && node --check app/config/database.js && node --check app/config/auth.js && node --check app/controllers/_routes.js && node --check app/controllers/auth/authController.js && node --check app/controllers/auth/_router.js && node --check app/controllers/company/companyController.js && node --check app/controllers/company/_router.js && node --check app/controllers/health/healthController.js && node --check app/controllers/health/_router.js && node --check app/controllers/pages/pageController.js && node --check app/controllers/pages/_router.js && node --check app/controllers/projects/projectController.js && node --check app/controllers/projects/_router.js && node --check app/controllers/super-admin/superAdminController.js && node --check app/controllers/super-admin/_router.js && node --check app/controllers/tasks/taskController.js && node --check app/controllers/tasks/_router.js && node --check app/middleware/validateRequest.js && node --check app/middleware/authenticate.js && node --check app/middleware/authValidation.js && node --check app/middleware/authRateLimit.js && node --check app/middleware/csrfProtection.js && node --check app/middleware/notFound.js && node --check app/middleware/errorHandler.js && node --check app/models/User.js && node --check app/models/Role.js && node --check app/models/Session.js && node --check app/models/Verification.js && node --check app/models/Task.js && node --check app/models/Project.js && node --check app/models/Company.js && node --check app/models/Team.js && node --check app/models/TeamMember.js && node --check app/models/Notification.js && node --check app/models/Activity.js && node --check app/seeders/rolesSeeder.js && node --check app/seeders/superAdminSeeder.js && node --check app/services/authService.js && node --check app/services/emailService.js && node --check app/services/sessionService.js && node --check app/services/superAdminService.js && node --check app/services/superUserService.js && node --check app/services/pageDataService.js && node --check app/services/taskService.js && node --check app/services/projectService.js && node --check app/services/companyService.js && node --check app/utils/AppError.js && node --check app/public/js/app.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -18,6 +21,7 @@
     "express-rate-limit": "^8.7.1",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.9.5"
+    "mongoose": "^8.9.5",
+    "nodemailer": "^10.6.1"
   }
 }

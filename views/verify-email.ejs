@@ -1,0 +1,15 @@
+<%- include("partials/header") %>
+<main class="auth-page">
+    <section class="dialog auth-dialog auth-page-card">
+        <div class="dialog-heading"><a class="brand" href="/"><span class="brand-mark"><i class="fa-solid fa-check"></i></span><span>TaskFlow</span></a><a class="icon-button" href="/login" aria-label="Return to sign in"><i class="fa-solid fa-xmark"></i></a></div>
+        <div class="auth-intro"><h1><%= verificationAction === "forgot-password" ? "Reset your password" : "Check your email" %></h1><p><%= verificationAction === "forgot-password" ? "If an account exists for that address, enter the six-digit code we sent and choose a new password." : "Enter the six-digit code we sent you to verify your email and continue." %></p></div>
+        <% if (authError) { %><p class="auth-error" role="alert"><%= authError %></p><% } %>
+        <% if (codeResent) { %><p class="profile-success" role="status">A new verification code was sent.</p><% } %>
+        <form class="auth-form" action="/auth/verify-email" method="post"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><label for="verificationCode">Verification code</label><input id="verificationCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="123456"><% if (verificationAction === "forgot-password") { %><label for="newPassword">New password</label><input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" name="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required><% } %><button class="button button-primary button-full" type="submit"><%= verificationAction === "forgot-password" ? "Reset password" : "Verify and continue" %> <i class="fa-solid fa-arrow-right"></i></button></form>
+        <form class="auth-form" action="/auth/verify-email/resend" method="post"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="button button-outline button-full" type="submit">Send a new code</button></form>
+        <p class="auth-switch">Need to start again? <a href="/login">Return to sign in</a></p>
+        <p class="auth-disclaimer"><i class="fa-solid fa-circle-info"></i> Codes expire after 10 minutes.</p>
+    </section>
+</main>
+<%- include("partials/notifications") %>
+<%- include("partials/footer") %>
