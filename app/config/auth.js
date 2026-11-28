@@ -20,7 +20,7 @@ function assertAuthConfiguration() {
 function authCookieOptions() {
     return {
         httpOnly: true,
-        secure: env.nodeEnv === "production",
+        secure: env.isProduction,
         sameSite: "strict",
         path: "/",
         maxAge: TOKEN_LIFETIME_SECONDS * 1000
@@ -30,7 +30,7 @@ function authCookieOptions() {
 function verificationCookieOptions() {
     return {
         httpOnly: true,
-        secure: env.nodeEnv === "production",
+        secure: env.isProduction,
         sameSite: "strict",
         path: "/",
         maxAge: VERIFICATION_LIFETIME_SECONDS * 1000
@@ -40,7 +40,7 @@ function verificationCookieOptions() {
 function clearAuthCookie(response) {
     response.clearCookie(TOKEN_COOKIE_NAME, {
         httpOnly: true,
-        secure: env.nodeEnv === "production",
+        secure: env.isProduction,
         sameSite: "strict",
         path: "/"
     });
@@ -49,7 +49,7 @@ function clearAuthCookie(response) {
 function clearVerificationCookie(response) {
     response.clearCookie(VERIFICATION_COOKIE_NAME, {
         httpOnly: true,
-        secure: env.nodeEnv === "production",
+        secure: env.isProduction,
         sameSite: "strict",
         path: "/"
     });
@@ -58,7 +58,7 @@ function clearVerificationCookie(response) {
 function getEmailConfigurationError() {
     const missing = [];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.emailSender)) missing.push("BREVO_SENDER_EMAIL");
-    if (env.nodeEnv === "production") {
+    if (env.isProduction) {
         if (!env.brevoApiKey) missing.push("BREVO_API_KEY (required for production email on Render Free)");
     } else if (!env.brevoApiKey) {
         if (!env.smtpHost) missing.push("SMTP_HOST");

@@ -17,13 +17,17 @@ if (dnsServersSetting) {
 
 const port = Number(process.env.PORT || 3000);
 const smtpPort = Number(process.env.SMTP_PORT || 587);
+const isRender = process.env.RENDER === "true";
+const nodeEnv = process.env.NODE_ENV || (isRender ? "production" : "development");
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be a valid TCP port between 1 and 65535.");
 }
 
 module.exports = Object.freeze({
-    nodeEnv: process.env.NODE_ENV || "development",
+    nodeEnv,
+    isRender,
+    isProduction: nodeEnv === "production" || isRender,
     port,
     mongoUri: process.env.DB_URL || process.env.MONGODB_URI || "",
     jwtSecret: process.env.JWT_SECRET || "",

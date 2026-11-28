@@ -10,7 +10,7 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 function csrfCookieOptions() {
     return {
         httpOnly: false,
-        secure: env.nodeEnv === "production",
+        secure: env.isProduction,
         sameSite: "strict",
         path: "/",
         maxAge: 24 * 60 * 60 * 1000

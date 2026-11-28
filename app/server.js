@@ -16,7 +16,7 @@ async function startServer() {
     assertAuthConfiguration();
     assertSuperUserConfiguration();
     const emailConfigurationError = getEmailConfigurationError();
-    if (emailConfigurationError && env.nodeEnv === "production") {
+    if (emailConfigurationError && env.isProduction) {
         assertEmailConfiguration();
     }
     if (emailConfigurationError) {
