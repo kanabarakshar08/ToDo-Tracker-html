@@ -5,6 +5,7 @@ const ejs = require("ejs");
 const nodemailer = require("nodemailer");
 const env = require("../config/env");
 const { assertEmailConfiguration } = require("../config/auth");
+const AppError = require("../utils/AppError");
 
 async function sendVerificationEmail({ email, name, code, purpose }) {
     assertEmailConfiguration();
@@ -34,16 +35,29 @@ async function sendVerificationEmail({ email, name, code, purpose }) {
         tls: { minVersion: "TLSv1.2" }
     });
 
-    await transport.sendMail({
-        from: { address: env.emailSender, name: env.emailSenderName },
-        to: email,
-        subject: isWelcome
-            ? "Welcome to TaskFlow - verify your email"
-            : isEmailChange ? "Verify your new TaskFlow email"
-                : isPasswordReset ? "Your TaskFlow password reset code" : "Your TaskFlow sign-in code",
-        text: `${isWelcome ? `Welcome to TaskFlow, ${name}.` : `Hello ${name},`} ${textInstruction}: ${code}. It expires in 10 minutes.`,
-        html
-    });
+    try {
+        await transport.sendMail({
+            from: { address: env.emailSender, name: env.emailSenderName },
+            to: email,
+            subject: isWelcome
+                ? "Welcome to TaskFlow - verify your email"
+                : isEmailChange ? "Verify your new TaskFlow email"
+                    : isPasswordReset ? "Your TaskFlow password reset code" : "Your TaskFlow sign-in code",
+            text: `${isWelcome ? `Welcome to TaskFlow, ${name}.` : `Hello ${name},`} ${textInstruction}: ${code}. It expires in 10 minutes.`,
+            html
+        });
+    } catch (error) {
+        console.error("Verification email delivery failed.", {
+            purpose,
+            code: error.code,
+            command: error.command,
+            responseCode: error.responseCode
+        });
+        throw new AppError(
+            "Email delivery is temporarily unavailable. Please try again later. If you were registering, your account may already exist; sign in later to request a new verification code.",
+            503
+        );
+    }
 }
 
 module.exports = { sendVerificationEmail };

@@ -31,7 +31,7 @@ module.exports = Object.freeze({
     smtpPort,
     smtpUser: process.env.SMTP_USER || "",
     smtpPassword: process.env.SMTP_PASSWORD || "",
-    emailSender: process.env.BREVO_SENDER_EMAIL || "aksharvdu.mca8@gmail.com",
+    emailSender: process.env.BREVO_SENDER_EMAIL || "",
     emailSenderName: process.env.BREVO_SENDER_NAME || "TaskFlow",
     superUserEmail: (process.env.SUPER_USER_EMAIL || "kanabarakshar08@gmail.com").trim().toLowerCase(),
     superUserPassword: process.env.SUPER_USER_PASSWORD || ""
