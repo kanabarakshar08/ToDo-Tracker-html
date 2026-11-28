@@ -7,6 +7,28 @@ const env = require("../config/env");
 const { assertEmailConfiguration } = require("../config/auth");
 const AppError = require("../utils/AppError");
 
+async function sendWithBrevoApi(message) {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+            accept: "application/json",
+            "api-key": env.brevoApiKey,
+            "content-type": "application/json"
+        },
+        body: JSON.stringify(message),
+        signal: AbortSignal.timeout(10_000)
+    });
+
+    if (!response.ok) {
+        await response.body?.cancel();
+        const error = new Error(`Brevo API returned HTTP ${response.status}.`);
+        error.code = `BREVO_HTTP_${response.status}`;
+        error.command = "POST /v3/smtp/email";
+        error.responseCode = response.status;
+        throw error;
+    }
+}
+
 async function sendVerificationEmail({ email, name, code, purpose }) {
     assertEmailConfiguration();
     const isWelcome = purpose === "signup";
@@ -20,32 +42,44 @@ async function sendVerificationEmail({ email, name, code, purpose }) {
         path.join(__dirname, "..", "..", "views", "emails", "verification.ejs"),
         { name, code, isWelcome, isEmailChange, isPasswordReset }
     );
-    const transport = nodemailer.createTransport({
-        host: env.smtpHost,
-        port: env.smtpPort,
-        secure: env.smtpPort === 465,
-        requireTLS: env.smtpPort === 587,
-        connectionTimeout: 10_000,
-        greetingTimeout: 10_000,
-        socketTimeout: 15_000,
-        auth: {
-            user: env.smtpUser,
-            pass: env.smtpPassword
-        },
-        tls: { minVersion: "TLSv1.2" }
-    });
-
     try {
-        await transport.sendMail({
-            from: { address: env.emailSender, name: env.emailSenderName },
-            to: email,
-            subject: isWelcome
-                ? "Welcome to TaskFlow - verify your email"
-                : isEmailChange ? "Verify your new TaskFlow email"
-                    : isPasswordReset ? "Your TaskFlow password reset code" : "Your TaskFlow sign-in code",
-            text: `${isWelcome ? `Welcome to TaskFlow, ${name}.` : `Hello ${name},`} ${textInstruction}: ${code}. It expires in 10 minutes.`,
-            html
-        });
+        const subject = isWelcome
+            ? "Welcome to TaskFlow - verify your email"
+            : isEmailChange ? "Verify your new TaskFlow email"
+                : isPasswordReset ? "Your TaskFlow password reset code" : "Your TaskFlow sign-in code";
+        const text = `${isWelcome ? `Welcome to TaskFlow, ${name}.` : `Hello ${name},`} ${textInstruction}: ${code}. It expires in 10 minutes.`;
+
+        if (env.brevoApiKey) {
+            await sendWithBrevoApi({
+                sender: { email: env.emailSender, name: env.emailSenderName },
+                to: [{ email, name }],
+                subject,
+                textContent: text,
+                htmlContent: html
+            });
+        } else {
+            const transport = nodemailer.createTransport({
+                host: env.smtpHost,
+                port: env.smtpPort,
+                secure: env.smtpPort === 465,
+                requireTLS: env.smtpPort === 587,
+                connectionTimeout: 10_000,
+                greetingTimeout: 10_000,
+                socketTimeout: 15_000,
+                auth: {
+                    user: env.smtpUser,
+                    pass: env.smtpPassword
+                },
+                tls: { minVersion: "TLSv1.2" }
+            });
+            await transport.sendMail({
+                from: { address: env.emailSender, name: env.emailSenderName },
+                to: email,
+                subject,
+                text,
+                html
+            });
+        }
     } catch (error) {
         console.error("Verification email delivery failed.", {
             purpose,

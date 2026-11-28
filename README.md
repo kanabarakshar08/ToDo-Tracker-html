@@ -42,9 +42,9 @@ TaskFlow is a responsive task-management application with an Express MVC foundat
 
 Open [http://localhost:3000](http://localhost:3000). Set `PORT` in `.env` to change the port. Run `npm run dev` to restart automatically after server-side changes.
 
-Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` in `.env` with Brevo SMTP credentials. A Brevo API key is not an SMTP password. Set `SUPER_USER_PASSWORD` to provision the initial Super Admin account (`SUPER_USER_EMAIL` defaults to `kanabarakshar@gmail.com`) when the server connects to MongoDB. An existing account is promoted only if its password matches the configured bootstrap password.
+For local development, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `BREVO_SENDER_EMAIL` in `.env` with Brevo SMTP credentials. On Render Free, use a Brevo `BREVO_API_KEY` instead: Render blocks outbound SMTP ports. A Brevo API key is not an SMTP password. Set `SUPER_USER_PASSWORD` to provision the initial Super Admin account (`SUPER_USER_EMAIL` defaults to `kanabarakshar@gmail.com`) when the server connects to MongoDB. An existing account is promoted only if its password matches the configured bootstrap password.
 
-The server requires `DB_URL` (or the legacy `MONGODB_URI`), a sufficiently strong `JWT_SECRET`, and a Super Admin password. Production also requires valid SMTP settings; development can start without SMTP, but registration and sign-in cannot complete until email delivery is configured. New registrations receive a verification code by email, and every sign-in requires a code. Database credentials, SMTP keys, passwords, and signing keys belong only in the ignored local `.env` file; do not commit it. `.env.example` contains variable names and safe defaults only.
+The server requires `DB_URL` (or the legacy `MONGODB_URI`), a sufficiently strong `JWT_SECRET`, and a Super Admin password. Production requires `BREVO_API_KEY` and a verified `BREVO_SENDER_EMAIL`; development can use SMTP instead. Registration and sign-in require email delivery to be configured. New registrations receive a verification code by email, and every sign-in requires a code. Database credentials, API/SMTP keys, passwords, and signing keys belong only in the ignored local `.env` file; do not commit it. `.env.example` contains variable names and safe defaults only.
 
 ## Deploying on Render
 
@@ -58,10 +58,11 @@ Set these environment variables in Render's Environment settings:
 - `NODE_ENV=production`
 - `DB_URL` — MongoDB Atlas connection string; ensure Atlas permits connections from the Render service.
 - `JWT_SECRET` — a unique random secret of at least 32 bytes; generate one with the command above.
-- `SMTP_HOST`, `SMTP_PORT` (`587` or `465`), `SMTP_USER`, `SMTP_PASSWORD` (Brevo SMTP key), and `BREVO_SENDER_EMAIL` — required for production email verification and sign-in.
+- `BREVO_API_KEY` — Brevo API key for email delivery over HTTPS. Render Free blocks outbound SMTP ports `25`, `465`, and `587`.
+- `BREVO_SENDER_EMAIL` — sender address verified in Brevo.
 - `SUPER_USER_PASSWORD` — initial Super Admin password, 8–72 UTF-8 bytes.
 
-`SUPER_USER_EMAIL` and `BREVO_SENDER_NAME` are optional. Render supplies `PORT`; do not hardcode it. `SESSION_SECRET` is not needed because this application authenticates with JWT cookies and does not use Express sessions. The server trusts one proxy hop for Render's forwarded client IP, including authentication rate limiting.
+`BREVO_SENDER_NAME` is optional. `SMTP_*` settings remain available for local development but are not used in Render production. Render supplies `PORT`; do not hardcode it. `SESSION_SECRET` is not needed because this application authenticates with JWT cookies and does not use Express sessions. The server trusts one proxy hop for Render's forwarded client IP, including authentication rate limiting.
 
 After deployment, check Render's **Logs** for `Connected to MongoDB.` and `TaskFlow is listening on 0.0.0.0:<port>`. Open `/api/health` and confirm it returns HTTP 200 with `"status":"ok"` and `"database":"connected"`. Then exercise registration, email verification, login, a protected task action, and logout. If startup fails, check the logged configuration or database error and the corresponding Render environment variable; do not post secret values in logs or support requests.
 

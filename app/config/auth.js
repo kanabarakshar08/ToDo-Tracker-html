@@ -57,13 +57,17 @@ function clearVerificationCookie(response) {
 
 function getEmailConfigurationError() {
     const missing = [];
-    if (!env.smtpHost) missing.push("SMTP_HOST");
-    if (![465, 587].includes(env.smtpPort)) missing.push("SMTP_PORT (465 or 587)");
-    if (!env.smtpUser) missing.push("SMTP_USER");
-    if (!env.smtpPassword) missing.push("SMTP_PASSWORD");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.emailSender)) missing.push("BREVO_SENDER_EMAIL");
+    if (env.nodeEnv === "production") {
+        if (!env.brevoApiKey) missing.push("BREVO_API_KEY (required for production email on Render Free)");
+    } else if (!env.brevoApiKey) {
+        if (!env.smtpHost) missing.push("SMTP_HOST");
+        if (![465, 587].includes(env.smtpPort)) missing.push("SMTP_PORT (465 or 587)");
+        if (!env.smtpUser) missing.push("SMTP_USER");
+        if (!env.smtpPassword) missing.push("SMTP_PASSWORD");
+    }
     return missing.length
-        ? `Configure ${missing.join(", ")} in .env. Use Brevo SMTP credentials; SMTP_PASSWORD must be the SMTP key, not an API key.`
+        ? `Configure ${missing.join(", ")} in .env. BREVO_API_KEY must be a Brevo API key; SMTP_PASSWORD must be a Brevo SMTP key.`
         : null;
 }
 

@@ -27,6 +27,7 @@ module.exports = Object.freeze({
     port,
     mongoUri: process.env.DB_URL || process.env.MONGODB_URI || "",
     jwtSecret: process.env.JWT_SECRET || "",
+    brevoApiKey: process.env.BREVO_API_KEY || "",
     smtpHost: process.env.SMTP_HOST || "",
     smtpPort,
     smtpUser: process.env.SMTP_USER || "",
