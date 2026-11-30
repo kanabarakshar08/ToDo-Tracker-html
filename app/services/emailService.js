@@ -2,29 +2,35 @@
 
 const path = require("node:path");
 const ejs = require("ejs");
+const axios = require("axios");
 const nodemailer = require("nodemailer");
 const env = require("../config/env");
 const { assertEmailConfiguration } = require("../config/auth");
 const AppError = require("../utils/AppError");
 
 async function sendWithBrevoApi(message) {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: {
-            accept: "application/json",
-            "api-key": env.brevoApiKey,
-            "content-type": "application/json"
-        },
-        body: JSON.stringify(message),
-        signal: AbortSignal.timeout(10_000)
-    });
-
-    if (!response.ok) {
-        await response.body?.cancel();
-        const error = new Error(`Brevo API returned HTTP ${response.status}.`);
-        error.code = `BREVO_HTTP_${response.status}`;
-        error.command = "POST /v3/smtp/email";
-        error.responseCode = response.status;
+    try {
+        const response = await axios.post(
+            "https://api.brevo.com/v3/smtp/email",
+            message,
+            {
+                headers: {
+                    "api-key": env.brevoApiKey,
+                    "Content-Type": "application/json",
+                    Accept: "application/json"
+                },
+                timeout: 15_000
+            }
+        );
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            console.error("Brevo email error:", {
+                status: error.response?.status,
+                data: error.response?.data,
+                message: error.message
+            });
+        }
         throw error;
     }
 }
@@ -42,6 +48,7 @@ async function sendVerificationEmail({ email, name, code, purpose }) {
         path.join(__dirname, "..", "..", "views", "emails", "verification.ejs"),
         { name, code, isWelcome, isEmailChange, isPasswordReset }
     );
+
     try {
         const subject = isWelcome
             ? "Welcome to TaskFlow - verify your email"
@@ -81,12 +88,14 @@ async function sendVerificationEmail({ email, name, code, purpose }) {
             });
         }
     } catch (error) {
-        console.error("Verification email delivery failed.", {
-            purpose,
-            code: error.code,
-            command: error.command,
-            responseCode: error.responseCode
-        });
+        if (!axios.isAxiosError(error)) {
+            console.error("Verification email delivery failed.", {
+                purpose,
+                code: error.code,
+                command: error.command,
+                responseCode: error.responseCode
+            });
+        }
         throw new AppError(
             "Email delivery is temporarily unavailable. Please try again later. If you were registering, your account may already exist; sign in later to request a new verification code.",
             503

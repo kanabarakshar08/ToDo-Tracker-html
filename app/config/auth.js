@@ -59,7 +59,7 @@ function getEmailConfigurationError() {
     const missing = [];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.emailSender)) missing.push("BREVO_SENDER_EMAIL");
     if (env.isProduction) {
-        if (!env.brevoApiKey) missing.push("BREVO_API_KEY (required for production email on Render Free)");
+        if (!env.brevoApiKey) missing.push("BREVO_API_KEY (required for production email delivery)");
     } else if (!env.brevoApiKey) {
         if (!env.smtpHost) missing.push("SMTP_HOST");
         if (![465, 587].includes(env.smtpPort)) missing.push("SMTP_PORT (465 or 587)");
